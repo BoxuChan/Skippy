@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Textures;
 using Dalamud.Interface.Textures.TextureWraps;
@@ -32,6 +33,7 @@ namespace Skippy.UI {
         Behaviour,
         Logger,
         Commands,
+        Repository,
         About
     }
 
@@ -47,7 +49,7 @@ namespace Skippy.UI {
 
         internal static readonly HttpClient Http = new();
 
-        internal Menu(Config config, Action<bool> setEnabled, Action saveConfig, IDalamudPluginInterface pluginInterface, ITextureProvider tex) : base("Skippy  |  v2.2.5.0###SkippyMain", ImGuiWindowFlags.NoScrollbar, forceMainWindow: false) {
+        internal Menu(Config config, Action<bool> setEnabled, Action saveConfig, IDalamudPluginInterface pluginInterface, ITextureProvider tex) : base("Skippy  |  v2.3.0.0###SkippyMain", ImGuiWindowFlags.NoScrollbar, forceMainWindow: false) {
             _config = config;
             _setEnabled = setEnabled;
             _saveConfig = saveConfig;
@@ -130,12 +132,25 @@ namespace Skippy.UI {
 
         internal void ResetCategory() => _category = Category.MSQRoulette;
 
-        public void Dispose() { }
+        public void Dispose() => _repoClient?.Dispose();
 
         private bool _theme;
         private const int ThemeColor = 9;
 
+        private float _windowWidth;
+
         public override void PreDraw() {
+            var minWidth = 550f;
+
+            if (_category == Category.Repository) {
+                minWidth = Math.Max(minWidth, _repoMinWidth / ImGuiHelpers.GlobalScale);
+            }
+
+            SizeConstraints = new WindowSizeConstraints {
+                MinimumSize = new Vector2(minWidth, 450),
+                MaximumSize = new Vector2(float.MaxValue, float.MaxValue)
+            };
+
             if (!_theme) {
                 ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4(0.06f, 0.06f, 0.10f, 0.97f));
                 ImGui.PushStyleColor(ImGuiCol.ChildBg, new Vector4(0.04f, 0.04f, 0.08f, 1.00f));
@@ -159,6 +174,8 @@ namespace Skippy.UI {
         }
 
         public override void Draw() {
+            _windowWidth = ImGui.GetWindowSize().X;
+
             var style = ImGui.GetStyle();
             var footerHeight = ImGui.GetTextLineHeight() + style.ItemSpacing.Y * 2f;
             var topHeight = ImGui.GetContentRegionAvail().Y - footerHeight;
@@ -277,6 +294,7 @@ namespace Skippy.UI {
                     ImGui.Spacing();
 
                     IconNavItem("Commands", Category.Commands, FontAwesomeIcon.Terminal, new Vector4(0.70f, 0.70f, 0.70f, 1.0f));
+                    IconNavItem("Repository", Category.Repository, FontAwesomeIcon.Cubes, new Vector4(0.70f, 0.70f, 0.70f, 1.0f));
                     IconNavItem("About", Category.About, FontAwesomeIcon.InfoCircle, new Vector4(0.70f, 0.70f, 0.70f, 1.0f));
                 }
                 
@@ -304,7 +322,7 @@ namespace Skippy.UI {
                     ImGui.BeginGroup();
                     ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X - 10f);
 
-                    bool disabled = !_config.IsEnabled && !(_config.AutoEnable4Man && _config.IsEnabled && _category == Category.MSQRoulette);
+                    bool disabled = !_config.IsEnabled && !(_config.AutoEnable4Man && _config.IsEnabled && _category == Category.MSQRoulette) && _category != Category.Repository;
                     
                     if (disabled) {
                         ImGui.BeginDisabled();
@@ -359,6 +377,10 @@ namespace Skippy.UI {
                             UICommands();
                             break;
                         
+                        case Category.Repository:
+                            DrawRepository();
+                            break;
+                        
                         case Category.About:
                             UIAbout();
                             break;
@@ -370,7 +392,7 @@ namespace Skippy.UI {
                     
                     var _testerInfo = Skippy.Instance.TesterInfo;
                     
-                    if (_skipsChildScreenSize != default && !_config.HideBadge) {
+                    if (_skipsChildScreenSize != default && !_config.HideBadge && _category != Category.Repository) {
                         DrawTesterBadgeButton(_skipsChildScreenPos, _skipsChildScreenSize, _testerInfo);
                     }
                     
@@ -381,7 +403,7 @@ namespace Skippy.UI {
                     ImGui.PopItemWidth();
                 }
                 
-                if (_skipsChildScreenSize != default && !_config.HideBadge) {
+                if (_skipsChildScreenSize != default && !_config.HideBadge && _category != Category.Repository) {
                     DrawTesterBadgeImage(_skipsChildScreenPos, _skipsChildScreenSize, Skippy.Instance.TesterInfo);
                 }
                 
@@ -395,7 +417,7 @@ namespace Skippy.UI {
 
             ImGui.EndTable();
 
-            var footerText = "© Boxu - 2026 | Dalamud 15.0.0 (Patch 7.57)";
+            var footerText = "© Boxu - 2026 | Dalamud 15.0.0 (Patch 7.58)";
             var footerAvail = ImGui.GetContentRegionAvail().X;
             var footerY = ImGui.GetCursorPosY();
 
@@ -843,7 +865,7 @@ namespace Skippy.UI {
 
         private void IconNavItem(string label, Category target, FontAwesomeIcon faIcon, Vector4 iconColor, bool colorText = false) {
             var height = ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y * 3f;
-            bool greyOut = !_config.IsEnabled;
+            bool greyOut = !_config.IsEnabled && target != Category.Repository;
 
             if (greyOut) {
                 iconColor = new Vector4(0.5f, 0.5f, 0.5f, 0.4f);

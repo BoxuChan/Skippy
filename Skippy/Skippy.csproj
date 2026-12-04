@@ -5,11 +5,14 @@
 		<PackageProjectUrl>https://github.com/BoxuChan/Skippy</PackageProjectUrl>
 		<PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
 		<IsPackable>false</IsPackable>
-		<AssemblyVersion>2.2.5.0</AssemblyVersion>
+		<AssemblyVersion>2.3.0.0</AssemblyVersion>
 	</PropertyGroup>
 	<PropertyGroup>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="ECommons" Version="3.2.1.9" />
+	</ItemGroup>
 	<ItemGroup>
 		<Content Include="assets\icon.png">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

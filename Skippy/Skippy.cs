@@ -9,6 +9,8 @@ using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 
+using ECommons;
+
 using Lumina.Excel.Sheets;
 
 using Skippy.Skips;
@@ -56,6 +58,7 @@ namespace Skippy {
             IPartyList partyList,
             IPlayerState playerState) {
             Instance = this;
+            ECommonsMain.Init(pluginInterface, this);
 
             _pluginInterface = pluginInterface;
             _commandManager = commandManager;
@@ -138,6 +141,7 @@ namespace Skippy {
             _clientState.Login -= OnLogin;
 
             _commandManager.RemoveHandler("/skippy");
+            ECommonsMain.Dispose();
 
             GC.SuppressFinalize(this);
         }

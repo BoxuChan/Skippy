@@ -1,12 +1,9 @@
 [
   {
-    "version": "2.2.5.0",
-    "date": "2026-10-28",
+    "version": "2.3.0.0",
+    "date": "2026-12-04",
     "changes": [
-      "Global: (Bugfix) Fixed MSQ Roulette Cutscenes being skipped by using different categories.",
-      "Global: (Bugfix) Fixed Risky Skips from overflowing into other categories and being skipped without the user's approval.",
-      "Logger: (Bugfix) Fixed the delay and slowness of the plugin to connect/read/write with its datasheet.",
-      "Gold Saucer: Added Keybound Brawler to the options."
+      "Global: Repository Tab Added"
     ]
   }
 ]
