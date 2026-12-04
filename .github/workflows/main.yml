@@ -8,6 +8,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -31,14 +34,45 @@ jobs:
       - name: Build
         run: dotnet build $Env:GITHUB_WORKSPACE\Skippy.sln /p:Configuration=Release /p:DefineConstants=XL_NOAUTOUPDATE
 
-      - name: Create Package Directory
-        run: mkdir -Path .\Skippy\bin\Package\ -ErrorAction:Continue
-
       - name: Package
-        uses: vimtor/action-zip@v1
-        with:
-          files: Skippy\bin\x64\Release\Skippy.dll Skippy\bin\x64\Release\ECommons.dll Skippy\bin\x64\Release\Skippy.json Skippy\bin\x64\Release\Skippy.pdb Skippy\bin\x64\Release\icon.png Skippy\bin\x64\Release\badge.png Skippy\bin\x64\Release\README.md Skippy\bin\x64\Release\changelog.json
-          dest: Skippy\bin\Package\Skippy.zip
+        shell: pwsh
+        run: |
+          $out = "Skippy\bin\x64\Release"
+          $stage = Join-Path $PWD "stage"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+
+          # badge_grey.png is optional here, everything else must be present
+          $required = "Skippy.dll", "Skippy.json", "Skippy.pdb", "ECommons.dll", "icon.png", "badge.png", "README.md", "changelog.json"
+          $optional = "badge_grey.png"
+
+          foreach ($f in $required + $optional) {
+            $path = Join-Path $out $f
+
+            if (-not (Test-Path $path)) {
+              # not copied to the build output, look for it in the source tree instead
+              $found = Get-ChildItem -Path $PWD -Recurse -File -Filter $f -ErrorAction SilentlyContinue |
+                       Where-Object { $_.FullName -notmatch '\\(bin|obj|stage|\.git)\\' } |
+                       Select-Object -First 1
+              if ($found) {
+                Write-Host "::warning::$f not in build output, using $($found.FullName)"
+                $path = $found.FullName
+              } elseif ($optional -contains $f) {
+                Write-Host "Skipping optional $f"
+                continue
+              } else {
+                Get-ChildItem $out -File | ForEach-Object { $_.Name }
+                throw "$f is missing from the build output ($out) and the source tree"
+              }
+            }
+
+            Copy-Item $path $stage -Force
+          }
+
+          # print the contents so you can verify them in the Actions log
+          Get-ChildItem $stage -File | ForEach-Object { $_.Name }
+
+          New-Item -ItemType Directory -Force -Path Skippy\bin\Package | Out-Null
+          Compress-Archive -Path "$stage\*" -DestinationPath Skippy\bin\Package\Skippy.zip -Force
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
