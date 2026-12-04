@@ -41,9 +41,9 @@ jobs:
           $stage = Join-Path $PWD "stage"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
-          # badge_grey.png is optional here, everything else must be present
-          $required = "Skippy.dll", "Skippy.json", "Skippy.pdb", "ECommons.dll", "icon.png", "badge.png", "README.md", "changelog.json"
-          $optional = "badge_grey.png"
+          # badge_grey.png and the .pdb are optional (the build does not always produce a .pdb), everything else must be present
+          $required = "Skippy.dll", "Skippy.json", "ECommons.dll", "icon.png", "badge.png", "README.md", "changelog.json"
+          $optional = "Skippy.pdb", "badge_grey.png"
 
           foreach ($f in $required + $optional) {
             $path = Join-Path $out $f
