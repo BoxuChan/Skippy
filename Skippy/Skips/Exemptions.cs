@@ -43,7 +43,7 @@ namespace Skippy.Skips {
             }
 
             if (IsGoldSaucerTerritory(territory, use)) {
-                skip = hook == Hook.GoldSaucer && GoldSaucerSkipsIn(territory, use);
+                skip = (hook == Hook.GoldSaucer || (use == TerritoryIntendedUse.ChocoboRacing && hook is Hook.MassivePC or Hook.CustomTalk or Hook.NormalCutscenes)) && GoldSaucerSkipsIn(territory, use);
                 return true;
             }
 

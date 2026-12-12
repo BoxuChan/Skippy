@@ -46,10 +46,12 @@ namespace Skippy.UI {
 
         private Category _category = Category.MSQRoulette;
         private ISharedImmediateTexture? _icon;
+        private float _contentBottom;
+        private Category? _scrollCategory;
 
         internal static readonly HttpClient Http = new();
 
-        internal Menu(Config config, Action<bool> setEnabled, Action saveConfig, IDalamudPluginInterface pluginInterface, ITextureProvider tex) : base("Skippy  |  v2.3.0.0###SkippyMain", ImGuiWindowFlags.NoScrollbar, forceMainWindow: false) {
+        internal Menu(Config config, Action<bool> setEnabled, Action saveConfig, IDalamudPluginInterface pluginInterface, ITextureProvider tex) : base("Skippy  |  v2.3.1.0###SkippyMain", ImGuiWindowFlags.NoScrollbar, forceMainWindow: false) {
             _config = config;
             _setEnabled = setEnabled;
             _saveConfig = saveConfig;
@@ -317,6 +319,18 @@ namespace Skippy.UI {
                     _skipsChildScreenPos = ImGui.GetWindowPos();
                     _skipsChildScreenSize = ImGui.GetWindowSize();
                     
+                    if (_scrollCategory != _category) {
+                        _scrollCategory = _category;
+                        _contentBottom = 0f;
+                        ImGui.SetScrollY(0f);
+                    } else if (_contentBottom > 0f) {
+                        var maxScroll = Math.Max(0f, _contentBottom - _skipsChildScreenSize.Y);
+
+                        if (ImGui.GetScrollY() > maxScroll + 1f) {
+                            ImGui.SetScrollY(maxScroll);
+                        }
+                    }
+                    
                     ImGui.SetCursorPos(ImGui.GetCursorPos() + new Vector2(10f, 8f));
                     ImGui.PushItemWidth(ImGui.GetContentRegionAvail().X - 20f);
                     ImGui.BeginGroup();
@@ -392,12 +406,15 @@ namespace Skippy.UI {
                     
                     var _testerInfo = Skippy.Instance.TesterInfo;
                     
+                    var contentEnd = ImGui.GetCursorScreenPos();
                     if (_skipsChildScreenSize != default && !_config.HideBadge && _category != Category.Repository) {
                         DrawTesterBadgeButton(_skipsChildScreenPos, _skipsChildScreenSize, _testerInfo);
+                        ImGui.SetCursorScreenPos(contentEnd);
                     }
-                    
-                    ImGui.Spacing(); 
+
                     ImGui.Spacing();
+                    ImGui.Spacing();
+                    _contentBottom = ImGui.GetCursorPosY();
                     ImGui.EndGroup();
                     ImGui.PopTextWrapPos();
                     ImGui.PopItemWidth();

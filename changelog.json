@@ -1,9 +1,11 @@
 [
   {
-    "version": "2.3.0.0",
-    "date": "2026-12-04",
+    "version": "2.3.1.0",
+    "date": "2026-12-12",
     "changes": [
-      "Global: Repository Tab Added"
+      "UI: Fixed Infinite Scroll Bar",
+      "UI: Fixed Rising Scroll Bar on Page Switch",
+      "Gold Saucer: Fixed Chocobo Racing not properly skipping"
     ]
   }
 ]

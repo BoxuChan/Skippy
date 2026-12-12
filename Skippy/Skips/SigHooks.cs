@@ -217,14 +217,15 @@ namespace Skippy.Skips {
                 _msqHook = null;
             }
 
-            RefreshContentDirectorHook(ref _massivePCHook, "48 89 5C 24 ?? 57 48 83 EC 50 48 8B D1 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? BA ?? ?? ?? ?? B3 01 E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? 48 8B F8 E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 08 48 8B 11", (_config.IsEnabled && (_config.SkipMassivePC || _config.SkipCosmicExploration)) || (devMode && _config.ResearchMassivePCHook), ExemptionMassivePC);
+            bool chocoboSkip = _config.IsEnabled && GetIntendedUse((ushort) _clientState.TerritoryType) == TerritoryIntendedUse.ChocoboRacing && (_config.SkipGoldSaucer ? !_config.ExemptChocoboRace : _config.ExemptChocoboRace);
+            RefreshContentDirectorHook(ref _massivePCHook, "48 89 5C 24 ?? 57 48 83 EC 50 48 8B D1 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? BA ?? ?? ?? ?? B3 01 E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? 48 8B F8 E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 08 48 8B 11", (_config.IsEnabled && (_config.SkipMassivePC || _config.SkipCosmicExploration)) || chocoboSkip || (devMode && _config.ResearchMassivePCHook), ExemptionMassivePC);
 
             bool goldSaucer = (_config.IsEnabled && (_config.SkipGoldSaucer || _config.ExemptChocoboRace || _config.ExemptVerminion || _config.ExemptTripleTriad || _config.ExemptFallGuys || _config.ExemptAirForceOne || _config.ExemptKeyboundBrawler || _config.ExemptMahjong)) || (devMode && _config.ResearchGoldSaucerHook);
             RefreshContentDirectorHook(ref _goldSaucerHook, "48 89 5C 24 ?? 57 48 83 EC 50 48 8B D1 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? BA ?? ?? ?? ?? B3 01 E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? 48 8B F8 E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 08 84 99 ?? ?? ?? ??", goldSaucer, ExemptionGoldSaucer);
 
-            RefreshContentDirectorHook(ref _customTalkHook, "48 83 EC 58 48 8B D1 48 8D 4C 24 ?? E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 08 48 85 C9 74 06", (_config.IsEnabled && (_config.SkipCustomTalk || SubmarinesSkip)) || (devMode && _config.ResearchCustomTalkHook), ExemptionCustomTalk);
+            RefreshContentDirectorHook(ref _customTalkHook, "48 83 EC 58 48 8B D1 48 8D 4C 24 ?? E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 08 48 85 C9 74 06", (_config.IsEnabled && (_config.SkipCustomTalk || SubmarinesSkip)) || chocoboSkip || (devMode && _config.ResearchCustomTalkHook), ExemptionCustomTalk);
 
-            RefreshNormalCutscenesHook((_config.IsEnabled && (_config.SkipNormalCutscenes || _config.SkipCosmicExploration || SubmarinesSkip)) || (devMode && _config.ResearchNormalCutscenesHook));
+            RefreshNormalCutscenesHook((_config.IsEnabled && (_config.SkipNormalCutscenes || _config.SkipCosmicExploration || SubmarinesSkip)) || chocoboSkip || (devMode && _config.ResearchNormalCutscenesHook));
 
             RefreshInnHook((_config.IsEnabled && _config.SkipInn) || (devMode && _config.ResearchInnHook));
 
