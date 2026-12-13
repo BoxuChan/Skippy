@@ -82,6 +82,10 @@ namespace Skippy.Skips {
         }
 
         private unsafe bool CutsceneSeenDetour(UIState* pointer, uint cutsceneId) {
+            if (!_config.IsEnabled) {
+                return _cutsceneSeenHook!.Original(pointer, cutsceneId);
+            }
+            
             var territory = (ushort) _clientState.TerritoryType;
             var use = GetIntendedUse(territory);
 
@@ -126,6 +130,10 @@ namespace Skippy.Skips {
         }
 
         private long ExemptionMSQRoulette(nint luaState) {
+            if (!_config.IsEnabled) {
+                return _msqHook!.Original(luaState);
+            }
+            
             if (DevSkip(_config.ResearchMSQHook, "Dev_MSQHook")) {
                 return 1L;
             }
@@ -139,6 +147,10 @@ namespace Skippy.Skips {
         }
 
         private long ExemptionGoldSaucer(nint luaState) {
+            if (!_config.IsEnabled) {
+                return _goldSaucerHook!.Original(luaState);
+            }
+            
             if (DevSkip(_config.ResearchGoldSaucerHook, "Dev_GoldSaucerHook")) {
                 return 1L;
             }
@@ -152,6 +164,10 @@ namespace Skippy.Skips {
         }
 
         private long ExemptionMassivePC(nint luaState) {
+            if (!_config.IsEnabled) {
+                return _massivePCHook!.Original(luaState);
+            }
+            
             if (DevSkip(_config.ResearchMassivePCHook, "Dev_MassivePCHook")) {
                 return 1L;
             }
@@ -165,6 +181,10 @@ namespace Skippy.Skips {
         }
 
         private long ExemptionCustomTalk(nint luaState) {
+            if (!_config.IsEnabled) {
+                return _customTalkHook!.Original(luaState);
+            }
+            
             if (DevSkip(_config.ResearchCustomTalkHook, "Dev_CustomTalkHook")) {
                 return 1L;
             }
@@ -178,6 +198,10 @@ namespace Skippy.Skips {
         }
 
         private long ExemptionNormalCutscenes(nint luaState1, nint luaState2) {
+            if (!_config.IsEnabled) {
+                return _normalCutscenesHook!.Original(luaState1, luaState2);
+            }
+            
             if (DevSkip(_config.ResearchNormalCutscenesHook, "Dev_NormalCutscenesHook")) {
                 return 1L;
             }
@@ -192,6 +216,10 @@ namespace Skippy.Skips {
         }
 
         private long ExemptionInn(nint luaState) {
+            if (!_config.IsEnabled) {
+                return _innHook!.Original(luaState);
+            }
+            
             if (DevSkip(_config.ResearchInnHook, "Dev_InnHook")) {
                 return 1L;
             }
@@ -205,6 +233,10 @@ namespace Skippy.Skips {
         }
 
         private long ExemptionFeedBuddy(nint luaState) {
+            if (!_config.IsEnabled) {
+                return _feedBuddyHook!.Original(luaState);
+            }
+            
             if (DevSkip(_config.ResearchFeedBuddyHook, "Dev_FeedBuddyHook")) {
                 return 1L;
             }

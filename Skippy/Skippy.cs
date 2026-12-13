@@ -281,7 +281,7 @@ namespace Skippy {
         }
 
         private void OnCfPop(ContentFinderCondition condition) {
-            if (!_config.AutoEnable4Man) {
+            if (!_config.IsEnabled || !_config.AutoEnable4Man) {
                 return;
             }
 
@@ -365,6 +365,10 @@ namespace Skippy {
         }
 
         private void EnableAutoParty() {
+            if (!_config.IsEnabled) {
+                return;
+            }
+            
             if (!_config.SkipMSQRoulette) {
                 _config.SkipMSQRoulette = true;
                 Hooks.RefreshHooks();
@@ -386,6 +390,10 @@ namespace Skippy {
             Hooks.OnTerritoryChanged(territory);
 
             if (TesterInfo == null) _ = CheckTesterAsync();
+            
+            if (!_config.IsEnabled && !_autoPartyActive) {
+                return;
+            }
 
             bool inMSQ = Array.IndexOf(SigHooks.TerritoryPrae, (ushort)territory) >= 0 || Array.IndexOf(SigHooks.TerritoryCastrum, (ushort)territory) >= 0 || Array.IndexOf(SigHooks.TerritoryPorta, (ushort)territory) >= 0;
 

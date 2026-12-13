@@ -825,6 +825,7 @@ namespace Skippy.UI {
             if (clicked && !hasError) {
                 _config.IsEnabled = !_config.IsEnabled;
                 _setEnabled(_config.IsEnabled);
+                Skippy.Instance.Hooks.RefreshHooks();
                 _saveConfig();
             }
 

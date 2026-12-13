@@ -1,11 +1,10 @@
 [
   {
-    "version": "2.3.1.0",
+    "version": "2.3.2.0",
     "date": "2026-12-12",
     "changes": [
-      "UI: Fixed Infinite Scroll Bar",
-      "UI: Fixed Rising Scroll Bar on Page Switch",
-      "Gold Saucer: Fixed Chocobo Racing not properly skipping"
+      "Developer Mode: Ensured all Dev Hooks are fully disabled when powered off.",
+      "Global: Ensured no functionality goes on when powered off."
     ]
   }
 ]

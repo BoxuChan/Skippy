@@ -184,6 +184,7 @@ namespace Skippy.Skips {
             bool exempt = IsExemptedTerritory((ushort)_clientState.TerritoryType);
             SetEnabled(_config.IsEnabled && !exempt && ShouldPatchMemory());
             bool devMode = _config.DevMode;
+            bool devActive = devMode && _config.IsEnabled;
 
             if (!devMode) {
                 _config.ResearchMSQHook = false;
@@ -198,7 +199,7 @@ namespace Skippy.Skips {
                 _config.ResearchExtraLogs = false;
             }
 
-            bool msq = (_config.IsEnabled && (_config.SkipMSQRoulette || _config.SkipOceanFishing || _config.SkipCrystallineConflict || _config.ExemptPrae || _config.ExemptCastrum || _config.ExemptPorta)) || (devMode && _config.ResearchMSQHook);
+            bool msq = (_config.IsEnabled && (_config.SkipMSQRoulette || _config.SkipOceanFishing || _config.SkipCrystallineConflict || _config.ExemptPrae || _config.ExemptCastrum || _config.ExemptPorta)) || (devActive && _config.ResearchMSQHook);
             const string msqSig = "48 89 5C 24 ?? 57 48 83 EC 50 48 8B D1 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? BA ?? ?? ?? ?? B3 01 E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? 48 8B F8 E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 08 84 99 ?? ?? ?? ??";
 
             if (msq) {
@@ -218,22 +219,22 @@ namespace Skippy.Skips {
             }
 
             bool chocoboSkip = _config.IsEnabled && GetIntendedUse((ushort) _clientState.TerritoryType) == TerritoryIntendedUse.ChocoboRacing && (_config.SkipGoldSaucer ? !_config.ExemptChocoboRace : _config.ExemptChocoboRace);
-            RefreshContentDirectorHook(ref _massivePCHook, "48 89 5C 24 ?? 57 48 83 EC 50 48 8B D1 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? BA ?? ?? ?? ?? B3 01 E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? 48 8B F8 E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 08 48 8B 11", (_config.IsEnabled && (_config.SkipMassivePC || _config.SkipCosmicExploration)) || chocoboSkip || (devMode && _config.ResearchMassivePCHook), ExemptionMassivePC);
+            RefreshContentDirectorHook(ref _massivePCHook, "48 89 5C 24 ?? 57 48 83 EC 50 48 8B D1 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? BA ?? ?? ?? ?? B3 01 E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? 48 8B F8 E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 08 48 8B 11", (_config.IsEnabled && (_config.SkipMassivePC || _config.SkipCosmicExploration)) || chocoboSkip || (devActive && _config.ResearchMassivePCHook), ExemptionMassivePC);
 
-            bool goldSaucer = (_config.IsEnabled && (_config.SkipGoldSaucer || _config.ExemptChocoboRace || _config.ExemptVerminion || _config.ExemptTripleTriad || _config.ExemptFallGuys || _config.ExemptAirForceOne || _config.ExemptKeyboundBrawler || _config.ExemptMahjong)) || (devMode && _config.ResearchGoldSaucerHook);
+            bool goldSaucer = (_config.IsEnabled && (_config.SkipGoldSaucer || _config.ExemptChocoboRace || _config.ExemptVerminion || _config.ExemptTripleTriad || _config.ExemptFallGuys || _config.ExemptAirForceOne || _config.ExemptKeyboundBrawler || _config.ExemptMahjong)) || (devActive && _config.ResearchGoldSaucerHook);
             RefreshContentDirectorHook(ref _goldSaucerHook, "48 89 5C 24 ?? 57 48 83 EC 50 48 8B D1 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? BA ?? ?? ?? ?? B3 01 E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? 48 8B F8 E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 08 84 99 ?? ?? ?? ??", goldSaucer, ExemptionGoldSaucer);
 
-            RefreshContentDirectorHook(ref _customTalkHook, "48 83 EC 58 48 8B D1 48 8D 4C 24 ?? E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 08 48 85 C9 74 06", (_config.IsEnabled && (_config.SkipCustomTalk || SubmarinesSkip)) || chocoboSkip || (devMode && _config.ResearchCustomTalkHook), ExemptionCustomTalk);
+            RefreshContentDirectorHook(ref _customTalkHook, "48 83 EC 58 48 8B D1 48 8D 4C 24 ?? E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 08 48 85 C9 74 06", (_config.IsEnabled && (_config.SkipCustomTalk || SubmarinesSkip)) || chocoboSkip || (devActive && _config.ResearchCustomTalkHook), ExemptionCustomTalk);
 
-            RefreshNormalCutscenesHook((_config.IsEnabled && (_config.SkipNormalCutscenes || _config.SkipCosmicExploration || SubmarinesSkip)) || chocoboSkip || (devMode && _config.ResearchNormalCutscenesHook));
+            RefreshNormalCutscenesHook((_config.IsEnabled && (_config.SkipNormalCutscenes || _config.SkipCosmicExploration || SubmarinesSkip)) || chocoboSkip || (devActive && _config.ResearchNormalCutscenesHook));
 
-            RefreshInnHook((_config.IsEnabled && _config.SkipInn) || (devMode && _config.ResearchInnHook));
+            RefreshInnHook((_config.IsEnabled && _config.SkipInn) || (devActive && _config.ResearchInnHook));
 
-            RefreshFeedBuddyHook((_config.IsEnabled && _config.SkipFeedBuddy) || (devMode && _config.ResearchFeedBuddyHook));
+            RefreshFeedBuddyHook((_config.IsEnabled && _config.SkipFeedBuddy) || (devActive && _config.ResearchFeedBuddyHook));
 
-            RefreshSinglePtrHook(ref _grandCompanyRankUpHook, "40 53 48 83 EC 50 48 8B D9 48 8D 4C 24 ?? E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 83 38 00 0F 84 ?? ?? ?? ?? 48 8B 5B 08 E8 ?? ?? ?? ?? 33 D2 48 8B C8 E8 ?? ?? ?? ?? 48 83 7B ?? ?? 75 04 33 DB EB 2D 48 8B 4B 60 48 8B 53 58 48 FF C9 48 03 D1 48 8B 4B 50 48 8B C2 48 FF C9 48 D1 E8 48 23 C8 48 8B 43 48 83 E2 01 48 8B 04 C8 48 8B 1C D0 48 8B 0D ?? ?? ?? ?? 48 89 1D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B C8 48 8B 10 FF 92 ?? ?? ?? ?? 48 8B C8 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8D 15 ?? ?? ?? ?? 48 8B C8 E8 ?? ?? ?? ?? 33 D2 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8D 4C 24 ?? 8B D8 E8 ?? ?? ?? ?? 8B C3 48 83 C4 50 5B C3 33 DB 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 8B C3 48 83 C4 50 5B C3 CC CC CC CC CC CC CC CC 40 55 53 48 8D 6C 24 ??", devMode && _config.ResearchGrandCompanyRankUpHook, _ => { LogExemption("Dev_GCRankup"); return 1L; });
+            RefreshSinglePtrHook(ref _grandCompanyRankUpHook, "40 53 48 83 EC 50 48 8B D9 48 8D 4C 24 ?? E8 ?? ?? ?? ?? BA ?? ?? ?? ?? 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 4C 24 ?? 4C 8B C0 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 83 38 00 0F 84 ?? ?? ?? ?? 48 8B 5B 08 E8 ?? ?? ?? ?? 33 D2 48 8B C8 E8 ?? ?? ?? ?? 48 83 7B ?? ?? 75 04 33 DB EB 2D 48 8B 4B 60 48 8B 53 58 48 FF C9 48 03 D1 48 8B 4B 50 48 8B C2 48 FF C9 48 D1 E8 48 23 C8 48 8B 43 48 83 E2 01 48 8B 04 C8 48 8B 1C D0 48 8B 0D ?? ?? ?? ?? 48 89 1D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B C8 48 8B 10 FF 92 ?? ?? ?? ?? 48 8B C8 BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8D 15 ?? ?? ?? ?? 48 8B C8 E8 ?? ?? ?? ?? 33 D2 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8D 4C 24 ?? 8B D8 E8 ?? ?? ?? ?? 8B C3 48 83 C4 50 5B C3 33 DB 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 8B C3 48 83 C4 50 5B C3 CC CC CC CC CC CC CC CC 40 55 53 48 8D 6C 24 ??", devActive && _config.ResearchGrandCompanyRankUpHook, _ => { LogExemption("Dev_GCRankup"); return 1L; });
 
-            RefreshSinglePtrHook(ref _hairMakeHook, "48 89 5C 24 ?? 57 48 83 EC 50 48 8B D9 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 5B 08 33 D2 45 33 C0 8D 4A 28 E8 ?? ?? ?? ?? 48 85 C0", devMode && _config.ResearchHairMakeHook, _ => { LogExemption("Dev_Aesthetician"); return 1L; });
+            RefreshSinglePtrHook(ref _hairMakeHook, "48 89 5C 24 ?? 57 48 83 EC 50 48 8B D9 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 5B 08 33 D2 45 33 C0 8D 4A 28 E8 ?? ?? ?? ?? 48 85 C0", devActive && _config.ResearchHairMakeHook, _ => { LogExemption("Dev_Aesthetician"); return 1L; });
         }
 
         private void RefreshContentDirectorHook(ref Hook<ContentDirectorDelegate>? hook, string sig, bool enable, ContentDirectorDelegate? exempt = null) {
@@ -367,7 +368,7 @@ namespace Skippy.Skips {
             }
         }
 
-        private const string Version = "2.2.5.0";
+        private const string Version = "2.3.2.0";
 
         internal static async Task<string> FetchPassword() {
             try {

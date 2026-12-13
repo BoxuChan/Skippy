@@ -34,6 +34,10 @@ namespace Skippy.IPC {
 
 		private SkippedCategory[] GetSkippedCategories() {
 			var list = new List<SkippedCategory>();
+			
+			if (!_config.IsEnabled) {
+				return list.ToArray();
+			}
 
 			if (_config.IsEnabled) {
 				list.Add(SkippedCategory.IsEnabled);
@@ -134,7 +138,7 @@ namespace Skippy.IPC {
 			return list.ToArray();
 		}
 
-		private Dictionary<string, bool> GetConfig() => new() {
+		private Dictionary<string, bool> GetConfig() => !_config.IsEnabled ? new() { ["IsEnabled"] = false } : new() {
 			["AutoEnable4Man"] = _config.AutoEnable4Man,
 			["IsEnabled"] = _config.IsEnabled,
 			["SkipMSQRoulette"] = _config.SkipMSQRoulette,
